@@ -223,24 +223,6 @@
     button.xs { padding: 1px 5px; font-size: 10.5px; }
     button.icon-btn { padding: 3px 6px; min-width: 26px; }
 
-    /* Sample Popover Menu */
-    .sample-menu {
-      margin: 0; padding: 4px;
-      border: 1px solid var(--border); border-radius: 8px;
-      background: var(--surface); color: var(--text);
-      box-shadow: var(--shadow-lg); min-width: 225px;
-      inset: auto;
-    }
-    .sample-menu:not(:popover-open) { display: none; }
-    .sample-menu-item {
-      width: 100%; justify-content: flex-start; text-align: left;
-      border: none; background: transparent; padding: 7px 9px;
-      border-radius: 6px; font-size: 12px; font-weight: 600;
-      display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
-    }
-    .sample-menu-item small { font-weight: 400; font-size: 10.5px; color: var(--text-soft); }
-    .sample-menu-item:hover { background: var(--surface-hover); color: var(--primary); }
-
     /* Workspace & Sidebar */
     .workspace { display: flex; flex: 1; min-height: 0; overflow: hidden; }
     .sidebar {
@@ -598,23 +580,10 @@
       </div>
       <button type="button" id="toggleSidebarBtn" class="sm" aria-expanded="true" title="Show or hide left panel">◧ Panel</button>
       <button type="button" id="toggleSettingsBtn" class="sm" aria-expanded="true" title="Show or hide voice settings">⚙ Settings</button>
-      <button type="button" id="sampleMenuBtn" class="sm" popovertarget="sampleMenu" title="Load a synthetic sample table or document">Sample ▾</button>
       <button type="button" id="helpBtn" class="sm icon-btn" title="Help &amp; keyboard shortcuts" aria-label="Help">?</button>
       <button type="button" id="themeToggleBtn" class="sm icon-btn" title="Toggle light or dark theme" aria-label="Toggle theme">🌙</button>
     </div>
   </header>
-
-  <!-- Sample Popover Menu -->
-  <div id="sampleMenu" class="sample-menu" popover>
-    <button type="button" class="sample-menu-item" id="loadSampleTableBtn">
-      <span>Sample Exam Table (CSV)</span>
-      <small>IDs, dates, decimals, abbreviations, Marathi name</small>
-    </button>
-    <button type="button" class="sample-menu-item" id="loadSampleDocBtn">
-      <span>Sample Document (Exam Notice)</span>
-      <small>Headings, rules, dates, abbreviations, Marathi line</small>
-    </button>
-  </div>
 
   <!-- VOICE SETTINGS BAR -->
   <section class="settings-bar" id="settingsBar" aria-label="Voice settings">
@@ -926,11 +895,7 @@ Avg=Average</textarea>
         <div class="table-card" id="mainCard">
           <div class="empty-state" id="emptyState">
             <h2>Load a table or document to proofread aloud</h2>
-            <p style="margin:4px 0 0 0;">Supports Excel, CSV, TSV, PDF, DOCX, TXT, or pasted content — processed locally in your browser.</p>
-            <div class="empty-actions">
-              <button type="button" id="emptySampleTableBtn" class="primary">Load Sample Table</button>
-              <button type="button" id="emptySampleDocBtn">Load Sample Document</button>
-            </div>
+            <p style="margin:4px 0 0 0;">Upload a file or paste text in the left panel — supports Excel, CSV, TSV, PDF, DOCX, and TXT, processed locally in your browser.</p>
           </div>
 
           <div id="tableStatusLive" class="sr-only" role="status" aria-live="polite"></div>
@@ -950,7 +915,7 @@ Avg=Average</textarea>
         <div class="ticker">
           <span class="ticker-label" id="tickerLabel">READY</span>
           <span class="ticker-cell-pill" id="tickerCellPill"></span>
-          <span class="ticker-text" id="tickerText">Load a file, paste text, or pick a Sample from the header to begin.</span>
+          <span class="ticker-text" id="tickerText">Upload a file or paste text in the left panel to begin.</span>
           <span class="ticker-pos" id="tickerPos"></span>
         </div>
       </footer>
@@ -1032,33 +997,11 @@ Avg=Average</textarea>
 (() => {
   "use strict";
 
-  // === 1. CONSTANTS & EMBEDDED SAMPLES ===
+  // === 1. CONSTANTS ===
   const STORAGE_THEME_KEY = "readmytext_theme";
   const MONTHS = [
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December"
-  ];
-
-  // Embedded synthetic sample table (from sample_table.csv)
-  const SAMPLE_TABLE_CSV = [
-    ["Sr. No.", "Candidate ID", "Student Name", "Subject", "Exam Date", "Marks", "Status", "Remarks"],
-    ["1", "CS2026-0041", "Aarav Deshmukh", "Data Structures", "04/07/2026", "84.50", "P", "Verified"],
-    ["2", "CS2026-0042", "Sneha Kulkarni", "Operating Systems", "06/07/2026", "91.00", "P", "Top 5%"],
-    ["3", "CS2026-0043", "Rohan Patil", "Database Systems", "08/07/2026", "0.00", "AB", "Medical leave"],
-    ["4", "CS2026-0044", "Meera Joshi", "Computer Networks", "10/07/2026", "77.25", "P", "Reval checked"],
-    ["5", "CS2026-0045", "Siddharth Nair", "Software Engineering", "12/07/2026", "68.50", "P", "NA"],
-    ["6", "CS2026-0046", "प्रियांका सावंत", "Marathi Literature", "14/07/2026", "89.00", "P", "Distinction"],
-  ].map(r => r.map(csvEscape).join(",")).join("\n");
-
-  // Embedded synthetic sample document (no real student records)
-  const SAMPLE_DOCUMENT_BLOCKS = [
-    { kind: "heading", text: "Examination Cell Notice — Semester IV Verification", page: 1 },
-    { kind: "paragraph", text: "Circular Ref: EXM-2026-108 dated 04/07/2026. All department coordinators are requested to proofread the provisional mark sheets before final publication.", page: 1 },
-    { kind: "heading", text: "Verification Rules & Grading Thresholds", page: 1 },
-    { kind: "list", text: "Minimum passing score is 40.00 marks per paper. Candidates marked AB must have an approved medical or duty leave entry.", page: 1 },
-    { kind: "list", text: "Verify each Candidate ID, PRN, and spelling of student names against the admission register. Mark any discrepancy as NA until confirmed.", page: 1 },
-    { kind: "paragraph", text: "Revaluation results for Computer Networks and Software Engineering must be signed off by 14/07/2026.", page: 1 },
-    { kind: "paragraph", text: "मराठी विभागातील विद्यार्थ्यांची नावे व गुण अचूक तपासण्यात यावेत.", page: 1 },
   ];
 
   const INDEX_COL_W = 58;
@@ -2323,7 +2266,7 @@ Avg=Average</textarea>
     const readyHint = state.activeView === "document"
       ? "Single-click any sentence to read from it · Double-click a paragraph to edit."
       : "Single-click any cell to read from it · Double-click to edit · Drag borders to resize.";
-    setTicker("READY", "", hasLoadedData() ? readyHint : "Load a file, paste text, or pick a Sample from the header to begin.", "");
+    setTicker("READY", "", hasLoadedData() ? readyHint : "Upload a file or paste text in the left panel to begin.", "");
   }
 
   function stopPlayback() {
@@ -2899,14 +2842,6 @@ Avg=Average</textarea>
     });
   }
 
-  function positionSampleMenu() {
-    const btn = $("sampleMenuBtn"), menu = $("sampleMenu");
-    const r = btn.getBoundingClientRect();
-    menu.style.position = "fixed";
-    menu.style.top = `${Math.round(r.bottom + 4)}px`;
-    menu.style.left = `${Math.max(8, Math.round(r.right - Math.max(225, menu.offsetWidth || 225)))}px`;
-  }
-
   function bindEvents() {
     $("themeToggleBtn").addEventListener("click", toggleTheme);
 
@@ -2921,30 +2856,6 @@ Avg=Average</textarea>
     });
 
     $("helpBtn").addEventListener("click", () => $("helpDialog").showModal());
-
-    $("sampleMenu").addEventListener("toggle", e => {
-      if (e.newState === "open") positionSampleMenu();
-    });
-
-    const loadSampleTable = () => {
-      if ($("sampleMenu").matches(":popover-open")) $("sampleMenu").hidePopover();
-      $("sheetSelectWrap").style.display = "none";
-      state.workbook = null;
-      state.docTables = [];
-      loadTableMatrix(parseDelimitedText(SAMPLE_TABLE_CSV, ","), "Sample Exam Table");
-    };
-    const loadSampleDoc = () => {
-      if ($("sampleMenu").matches(":popover-open")) $("sampleMenu").hidePopover();
-      $("sheetSelectWrap").style.display = "none";
-      state.workbook = null;
-      state.docTables = [];
-      loadDocumentBlocks(SAMPLE_DOCUMENT_BLOCKS, "Sample Exam Notice");
-    };
-
-    $("loadSampleTableBtn").addEventListener("click", loadSampleTable);
-    $("emptySampleTableBtn").addEventListener("click", loadSampleTable);
-    $("loadSampleDocBtn").addEventListener("click", loadSampleDoc);
-    $("emptySampleDocBtn").addEventListener("click", loadSampleDoc);
 
     $("switchTableBtn").addEventListener("click", () => switchActiveView("table"));
     $("switchDocBtn").addEventListener("click", () => switchActiveView("document"));

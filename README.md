@@ -33,7 +33,7 @@ Repository: `https://github.com/ajayshelar751/ReadMyText/`
    python -m http.server 8000
    ```
    Then open `http://localhost:8000`.
-3. Click **Sample ▾** in the header to try the embedded synthetic exam table or sample document, or drag and drop your own file.
+3. Drag and drop a file (`.xlsx`, `.xls`, `.ods`, `.csv`, `.tsv`, `.pdf`, `.docx`, `.txt`) or paste text in the left panel to begin.
 
 ---
 
