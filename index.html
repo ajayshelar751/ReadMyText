@@ -275,7 +275,71 @@
       text-align: center; color: var(--text-soft); font-size: 14px; padding: 24px 10px;
     }
     dialog.floating-reader .modal-foot {
-      justify-content: center; flex-wrap: wrap; gap: 5px;
+      justify-content: center; flex-wrap: wrap; gap: 6px; padding: 10px 14px;
+    }
+
+    /* Prominent Playback Control Buttons & Instant Shortcut Tooltips */
+    .ctrl-btn {
+      position: relative;
+      min-height: 32px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-width: 1.5px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .ctrl-btn.ctrl-icon { min-width: 36px; padding: 5px 9px; font-size: 13.5px; }
+    .ctrl-btn.ctrl-play {
+      background: var(--primary); border-color: var(--primary); color: var(--primary-text);
+      padding: 5px 15px;
+    }
+    .ctrl-btn.ctrl-play:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .ctrl-btn.ctrl-pause:not(:disabled) {
+      background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text);
+    }
+    .ctrl-btn.ctrl-pause:hover:not(:disabled) { filter: brightness(0.96); border-color: var(--warn-border); }
+    .ctrl-btn.ctrl-stop:not(:disabled) {
+      background: var(--row-error-bg); border-color: #ef4444; color: var(--row-error-text);
+    }
+    .ctrl-btn.ctrl-stop:hover:not(:disabled) { filter: brightness(0.96); border-color: #dc2626; }
+    .ctrl-btn.ctrl-step:not(:disabled) { background: var(--surface); border-color: var(--border); }
+    .ctrl-btn.ctrl-step:hover:not(:disabled) {
+      background: var(--primary-soft); border-color: var(--primary); color: var(--primary);
+    }
+    html[data-theme="dark"] .ctrl-btn.ctrl-step:hover:not(:disabled) { color: #dbeafe; }
+    dialog.floating-reader .modal-foot .ctrl-btn { min-height: 36px; font-size: 13px; }
+
+    .ctrl-btn[data-tip]::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%) translateY(2px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font);
+      white-space: nowrap;
+      box-shadow: var(--shadow-lg);
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      z-index: 80;
+    }
+    .toolbar .ctrl-btn[data-tip]::after { top: calc(100% + 6px); }
+    dialog.floating-reader .modal-foot .ctrl-btn[data-tip]::after {
+      bottom: calc(100% + 6px);
+      transform: translateX(-50%) translateY(-2px);
+    }
+    .ctrl-btn[data-tip]:hover::after,
+    .ctrl-btn[data-tip]:focus-visible::after {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
     }
 
     /* Form Controls & Buttons */
@@ -396,8 +460,9 @@
 
     .toolbar {
       display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 5px; padding: 6px 10px;
+      flex-wrap: wrap; gap: 6px; padding: 7px 10px;
       background: var(--surface); border-bottom: 1px solid var(--border-soft); flex-shrink: 0;
+      position: relative; z-index: 25;
     }
     .toolbar-group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 
@@ -628,6 +693,10 @@
       backdrop-filter: blur(2px);
       overflow: hidden;
       overscroll-behavior: contain;
+    }
+    dialog.app-dialog.floating-reader::backdrop {
+      background: transparent;
+      backdrop-filter: none;
     }
     .modal-head {
       padding: 10px 14px; border-bottom: 1px solid var(--border);
@@ -860,13 +929,13 @@ Avg=Average</textarea>
     <main class="main-pane">
       <div class="toolbar">
         <div class="toolbar-group">
-          <button type="button" id="playBtn" class="primary" disabled title="Read aloud from start of selected range (Space pauses/resumes)">▶ Play</button>
-          <button type="button" id="pauseBtn" class="sm" disabled title="Pause or resume playback">⏸ Pause</button>
-          <button type="button" id="prevRowBtn" class="sm icon-btn" disabled title="Previous row / paragraph (↑)" aria-label="Previous row or paragraph">⏮</button>
-          <button type="button" id="prevCellBtn" class="sm icon-btn" disabled title="Previous cell / sentence (←)" aria-label="Previous cell or sentence">◀</button>
-          <button type="button" id="nextCellBtn" class="sm icon-btn" disabled title="Next cell / sentence (→)" aria-label="Next cell or sentence">▶</button>
-          <button type="button" id="nextRowBtn" class="sm icon-btn" disabled title="Next row / paragraph (↓)" aria-label="Next row or paragraph">⏭</button>
-          <button type="button" id="stopBtn" class="sm" disabled title="Stop playback (Esc)">⏹ Stop</button>
+          <button type="button" id="playBtn" class="ctrl-btn ctrl-play" disabled data-tip="Play from start / range (Space)" aria-label="Play" aria-keyshortcuts="Space">▶ Play</button>
+          <button type="button" id="pauseBtn" class="ctrl-btn ctrl-pause" disabled data-tip="Pause / Resume (Space)" aria-label="Pause or resume" aria-keyshortcuts="Space">⏸ Pause</button>
+          <button type="button" id="prevRowBtn" class="ctrl-btn ctrl-step ctrl-icon" disabled data-tip="Previous Row / Paragraph (↑)" aria-label="Previous row or paragraph" aria-keyshortcuts="ArrowUp">⏮</button>
+          <button type="button" id="prevCellBtn" class="ctrl-btn ctrl-step ctrl-icon" disabled data-tip="Previous Cell / Sentence (←)" aria-label="Previous cell or sentence" aria-keyshortcuts="ArrowLeft">◀</button>
+          <button type="button" id="nextCellBtn" class="ctrl-btn ctrl-step ctrl-icon" disabled data-tip="Next Cell / Sentence (→)" aria-label="Next cell or sentence" aria-keyshortcuts="ArrowRight">▶</button>
+          <button type="button" id="nextRowBtn" class="ctrl-btn ctrl-step ctrl-icon" disabled data-tip="Next Row / Paragraph (↓)" aria-label="Next row or paragraph" aria-keyshortcuts="ArrowDown">⏭</button>
+          <button type="button" id="stopBtn" class="ctrl-btn ctrl-stop" disabled data-tip="Stop reading (Esc)" aria-label="Stop" aria-keyshortcuts="Escape">⏹ Stop</button>
         </div>
 
         <div class="toolbar-group">
@@ -1084,13 +1153,13 @@ Avg=Average</textarea>
   </div>
 
   <div class="modal-foot">
-    <button type="button" id="focusPlayBtn" class="primary sm" disabled title="Read aloud">▶ Play</button>
-    <button type="button" id="focusPauseBtn" class="sm" disabled title="Pause or resume">⏸ Pause</button>
-    <button type="button" id="focusPrevRowBtn" class="sm icon-btn" disabled title="Previous row / paragraph" aria-label="Previous row or paragraph">⏮</button>
-    <button type="button" id="focusPrevCellBtn" class="sm icon-btn" disabled title="Previous cell / sentence" aria-label="Previous cell or sentence">◀</button>
-    <button type="button" id="focusNextCellBtn" class="sm icon-btn" disabled title="Next cell / sentence" aria-label="Next cell or sentence">▶</button>
-    <button type="button" id="focusNextRowBtn" class="sm icon-btn" disabled title="Next row / paragraph" aria-label="Next row or paragraph">⏭</button>
-    <button type="button" id="focusStopBtn" class="sm" disabled title="Stop playback">⏹ Stop</button>
+    <button type="button" id="focusPlayBtn" class="ctrl-btn ctrl-play" disabled data-tip="Play from start / range (Space)" aria-label="Play" aria-keyshortcuts="Space">▶ Play</button>
+    <button type="button" id="focusPauseBtn" class="ctrl-btn ctrl-pause" disabled data-tip="Pause / Resume (Space)" aria-label="Pause or resume" aria-keyshortcuts="Space">⏸ Pause</button>
+    <button type="button" id="focusPrevRowBtn" class="ctrl-btn ctrl-step ctrl-icon" disabled data-tip="Previous Row / Paragraph (↑)" aria-label="Previous row or paragraph" aria-keyshortcuts="ArrowUp">⏮</button>
+    <button type="button" id="focusPrevCellBtn" class="ctrl-btn ctrl-step ctrl-icon" disabled data-tip="Previous Cell / Sentence (←)" aria-label="Previous cell or sentence" aria-keyshortcuts="ArrowLeft">◀</button>
+    <button type="button" id="focusNextCellBtn" class="ctrl-btn ctrl-step ctrl-icon" disabled data-tip="Next Cell / Sentence (→)" aria-label="Next cell or sentence" aria-keyshortcuts="ArrowRight">▶</button>
+    <button type="button" id="focusNextRowBtn" class="ctrl-btn ctrl-step ctrl-icon" disabled data-tip="Next Row / Paragraph (↓)" aria-label="Next row or paragraph" aria-keyshortcuts="ArrowDown">⏭</button>
+    <button type="button" id="focusStopBtn" class="ctrl-btn ctrl-stop" disabled data-tip="Stop reading (Esc)" aria-label="Stop" aria-keyshortcuts="Escape">⏹ Stop</button>
   </div>
 </dialog>
 
@@ -1152,6 +1221,7 @@ Avg=Average</textarea>
   // === 1. CONSTANTS ===
   const STORAGE_THEME_KEY = "readmytext_theme";
   const STORAGE_FOCUS_KEY = "readmytext_focus_prefs";
+  const STORAGE_SETTINGS_KEY = "readmytext_settings";
   const FOCUS_FONTS = {
     sans: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif',
     serif: 'Georgia, "Times New Roman", Times, serif',
@@ -1174,6 +1244,7 @@ Avg=Average</textarea>
     sourceLabel: "",
     browserVoices: [],
     voiceUserPicked: false,
+    savedVoiceName: "",
 
     // Table state
     workbook: null,
@@ -1386,8 +1457,9 @@ Avg=Average</textarea>
       });
     }
     const opts = Array.from(sel.options);
-    if (state.voiceUserPicked && prev && opts.some(o => o.value === prev)) {
-      sel.value = prev;
+    const wanted = state.voiceUserPicked ? (prev || state.savedVoiceName) : "";
+    if (wanted && opts.some(o => o.value === wanted)) {
+      sel.value = wanted;
     } else if (!langFilter || langFilter === "en-IN") {
       const preferred =
         opts.find(o => /microsoft\s+neerja\s+online\s*\(natural\)/i.test(o.value)) ||
@@ -2262,7 +2334,7 @@ Avg=Average</textarea>
     }
     const repeatHeader = $("repeatHeaderChk").checked;
     const hSpoken = expandAbbreviations(cfg.name, abbrPairs);
-    return repeatHeader ? `${hSpoken}: ${val}.` : `${val}.`;
+    return repeatHeader ? `${hSpoken}: ${val}` : val;
   }
 
   function buildRowScript(rowIdx) {
@@ -2316,7 +2388,7 @@ Avg=Average</textarea>
           rowClips.push({
             kind: "table", rowIdx: rIdx, colIdx: -1,
             label: `ROW ${rIdx + 1}`, pill: "ROW #",
-            text: `Row ${rIdx + 1}.`, gapAfterMs: cellGap,
+            text: `Row ${rIdx + 1}`, gapAfterMs: cellGap,
           });
         }
         for (let c = 0; c < state.colConfigs.length; c++) {
@@ -3221,6 +3293,7 @@ Avg=Average</textarea>
     $("toggleSidebarBtn").addEventListener("click", () => {
       const hidden = $("sidebar").classList.toggle("hidden");
       $("toggleSidebarBtn").setAttribute("aria-expanded", String(!hidden));
+      saveAppSettings();
     });
 
     $("toggleSettingsBtn").addEventListener("click", () => $("settingsDialog").showModal());
@@ -3267,10 +3340,19 @@ Avg=Average</textarea>
     $("switchTableBtn").addEventListener("click", () => switchActiveView("table"));
     $("switchDocBtn").addEventListener("click", () => switchActiveView("document"));
 
-    $("langSelect").addEventListener("change", () => { state.voiceUserPicked = false; populateVoiceDropdown(); });
-    $("voiceSelect").addEventListener("change", () => { state.voiceUserPicked = true; });
+    $("langSelect").addEventListener("change", () => {
+      state.voiceUserPicked = false;
+      state.savedVoiceName = "";
+      populateVoiceDropdown();
+      saveAppSettings();
+    });
+    $("voiceSelect").addEventListener("change", () => {
+      state.voiceUserPicked = true;
+      state.savedVoiceName = $("voiceSelect").value;
+      saveAppSettings();
+    });
     ["speedSelect", "pitchSelect", "autoMrChk"].forEach(id => {
-      $(id).addEventListener("change", updateEstimates);
+      $(id).addEventListener("change", () => { updateEstimates(); saveAppSettings(); });
     });
     $("refreshVoicesBtn").addEventListener("click", () => {
       populateVoiceDropdown();
@@ -3345,7 +3427,7 @@ Avg=Average</textarea>
       }
     });
 
-    $("firstRowHeaderChk").addEventListener("change", applyHeaderSetting);
+    $("firstRowHeaderChk").addEventListener("change", () => { applyHeaderSetting(); saveAppSettings(); });
     $("clearDataBtn").addEventListener("click", () => {
       stopPlayback();
       state.sourceType = null; state.activeView = "table";
@@ -3364,7 +3446,9 @@ Avg=Average</textarea>
       "announceRowNumChk", "skipEmptyChk", "announcePageChk", "dateModeSelect",
       "cellSepSelect", "docDecimalsChk", "expandAbbrChk", "abbrInput",
       "cellGapInput", "rowGapInput"
-    ].forEach(id => $(id).addEventListener("change", updateEstimates));
+    ].forEach(id => $(id).addEventListener("change", () => { updateEstimates(); saveAppSettings(); }));
+    $("abbrInput").addEventListener("input", saveAppSettings);
+    $("autoScrollChk").addEventListener("change", saveAppSettings);
 
     ["rowStartInput", "rowEndInput"].forEach(id => {
       $(id).addEventListener("change", () => {
@@ -3385,21 +3469,21 @@ Avg=Average</textarea>
     });
     $("addRowBtn").addEventListener("click", addBlankRow);
     $("exportCsvBtn").addEventListener("click", exportEditedCsv);
-    $("freezeCol1Btn").addEventListener("click", () => { state.freezeCol1 = !state.freezeCol1; applyDisplayVars(); renderTable(); });
-    $("wrapToggleBtn").addEventListener("click", () => { state.wrapText = !state.wrapText; applyDisplayVars(); });
-    $("densitySelect").addEventListener("change", () => { state.density = $("densitySelect").value; applyDisplayVars(); });
-    $("fontDownBtn").addEventListener("click", () => { state.fontSize = Math.max(10, state.fontSize - 1); applyDisplayVars(); });
-    $("fontUpBtn").addEventListener("click", () => { state.fontSize = Math.min(18, state.fontSize + 1); applyDisplayVars(); });
+    $("freezeCol1Btn").addEventListener("click", () => { state.freezeCol1 = !state.freezeCol1; applyDisplayVars(); renderTable(); saveAppSettings(); });
+    $("wrapToggleBtn").addEventListener("click", () => { state.wrapText = !state.wrapText; applyDisplayVars(); saveAppSettings(); });
+    $("densitySelect").addEventListener("change", () => { state.density = $("densitySelect").value; applyDisplayVars(); saveAppSettings(); });
+    $("fontDownBtn").addEventListener("click", () => { state.fontSize = Math.max(10, state.fontSize - 1); applyDisplayVars(); saveAppSettings(); });
+    $("fontUpBtn").addEventListener("click", () => { state.fontSize = Math.min(18, state.fontSize + 1); applyDisplayVars(); saveAppSettings(); });
     $("autoFitBtn").addEventListener("click", () => { state.colConfigs.forEach((_, i) => autoFitColumn(i)); toast("Columns auto-fitted.", "ok"); });
     $("resetWidthsBtn").addEventListener("click", () => {
       state.colConfigs.forEach((cfg, i) => { cfg.width = estimateDefaultColWidth(cfg.name, state.rows, i); });
       applyColWidthsToDom();
     });
 
-    $("docWidthBtn").addEventListener("click", () => { state.docWide = !state.docWide; applyDisplayVars(); });
-    $("docDensitySelect").addEventListener("change", () => { state.docDensity = $("docDensitySelect").value; applyDisplayVars(); });
-    $("docFontDownBtn").addEventListener("click", () => { state.docFontSize = Math.max(12, state.docFontSize - 1); applyDisplayVars(); });
-    $("docFontUpBtn").addEventListener("click", () => { state.docFontSize = Math.min(24, state.docFontSize + 1); applyDisplayVars(); });
+    $("docWidthBtn").addEventListener("click", () => { state.docWide = !state.docWide; applyDisplayVars(); saveAppSettings(); });
+    $("docDensitySelect").addEventListener("change", () => { state.docDensity = $("docDensitySelect").value; applyDisplayVars(); saveAppSettings(); });
+    $("docFontDownBtn").addEventListener("click", () => { state.docFontSize = Math.max(12, state.docFontSize - 1); applyDisplayVars(); saveAppSettings(); });
+    $("docFontUpBtn").addEventListener("click", () => { state.docFontSize = Math.min(24, state.docFontSize + 1); applyDisplayVars(); saveAppSettings(); });
 
     $("playBtn").addEventListener("click", () => startPlayback(null, -1));
     $("pauseBtn").addEventListener("click", togglePauseResume);
@@ -3463,13 +3547,100 @@ Avg=Average</textarea>
     });
   }
 
+  function saveAppSettings() {
+    try {
+      const payload = {
+        lang: $("langSelect").value,
+        voiceName: state.voiceUserPicked ? ($("voiceSelect").value || state.savedVoiceName) : "",
+        speed: $("speedSelect").value,
+        pitch: $("pitchSelect").value,
+        autoMr: $("autoMrChk").checked,
+        firstRowHeader: $("firstRowHeaderChk").checked,
+        highlightMode: $("highlightModeSelect").value,
+        docHighlightMode: $("docHighlightModeSelect").value,
+        repeatHeader: $("repeatHeaderChk").checked,
+        announceRowNum: $("announceRowNumChk").checked,
+        skipEmpty: $("skipEmptyChk").checked,
+        announcePage: $("announcePageChk").checked,
+        dateMode: $("dateModeSelect").value,
+        cellSep: $("cellSepSelect").value,
+        docDecimals: $("docDecimalsChk").checked,
+        cellGap: $("cellGapInput").value,
+        rowGap: $("rowGapInput").value,
+        expandAbbr: $("expandAbbrChk").checked,
+        abbrText: $("abbrInput").value,
+        autoScroll: $("autoScrollChk").checked,
+        sidebarHidden: $("sidebar").classList.contains("hidden"),
+        freezeCol1: state.freezeCol1,
+        wrapText: state.wrapText,
+        fontSize: state.fontSize,
+        density: state.density,
+        docFontSize: state.docFontSize,
+        docDensity: state.docDensity,
+        docWide: state.docWide,
+      };
+      localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(payload));
+    } catch (_) {}
+  }
+
+  function loadAppSettings() {
+    $("langSelect").value = "en-IN";
+    try {
+      const raw = localStorage.getItem(STORAGE_SETTINGS_KEY);
+      if (!raw) return;
+      const s = JSON.parse(raw);
+      if (!s || typeof s !== "object") return;
+      const setSel = (id, val) => {
+        if (typeof val !== "string") return;
+        const el = $(id);
+        if (Array.from(el.options).some(o => o.value === val)) el.value = val;
+      };
+      const setChk = (id, val) => { if (typeof val === "boolean") $(id).checked = val; };
+
+      if (typeof s.lang === "string") setSel("langSelect", s.lang);
+      if (typeof s.voiceName === "string" && s.voiceName) {
+        state.savedVoiceName = s.voiceName;
+        state.voiceUserPicked = true;
+      }
+      setSel("speedSelect", s.speed);
+      setSel("pitchSelect", s.pitch);
+      setChk("autoMrChk", s.autoMr);
+      setChk("firstRowHeaderChk", s.firstRowHeader);
+      setSel("highlightModeSelect", s.highlightMode);
+      setSel("docHighlightModeSelect", s.docHighlightMode);
+      setChk("repeatHeaderChk", s.repeatHeader);
+      setChk("announceRowNumChk", s.announceRowNum);
+      setChk("skipEmptyChk", s.skipEmpty);
+      setChk("announcePageChk", s.announcePage);
+      setSel("dateModeSelect", s.dateMode);
+      setSel("cellSepSelect", s.cellSep);
+      setChk("docDecimalsChk", s.docDecimals);
+      if (s.cellGap !== undefined) $("cellGapInput").value = s.cellGap;
+      if (s.rowGap !== undefined) $("rowGapInput").value = s.rowGap;
+      setChk("expandAbbrChk", s.expandAbbr);
+      if (typeof s.abbrText === "string") $("abbrInput").value = s.abbrText;
+      setChk("autoScrollChk", s.autoScroll);
+      if (typeof s.sidebarHidden === "boolean") {
+        $("sidebar").classList.toggle("hidden", s.sidebarHidden);
+        $("toggleSidebarBtn").setAttribute("aria-expanded", String(!s.sidebarHidden));
+      }
+      if (typeof s.freezeCol1 === "boolean") state.freezeCol1 = s.freezeCol1;
+      if (typeof s.wrapText === "boolean") state.wrapText = s.wrapText;
+      if (typeof s.fontSize === "number") state.fontSize = Math.max(10, Math.min(18, s.fontSize));
+      if (typeof s.density === "string") { state.density = s.density; setSel("densitySelect", s.density); }
+      if (typeof s.docFontSize === "number") state.docFontSize = Math.max(12, Math.min(24, s.docFontSize));
+      if (typeof s.docDensity === "string") { state.docDensity = s.docDensity; setSel("docDensitySelect", s.docDensity); }
+      if (typeof s.docWide === "boolean") state.docWide = s.docWide;
+    } catch (_) {}
+  }
+
   initTheme();
   loadFocusPrefs();
+  loadAppSettings();
   applyFocusPrefs();
   applyDisplayVars();
   installDialogLightDismissFallback();
   initFocusReaderDrag();
-  $("langSelect").value = "en-IN";
   loadBrowserVoices();
   if ("speechSynthesis" in window) {
     window.speechSynthesis.onvoiceschanged = populateVoiceDropdown;
