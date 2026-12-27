@@ -159,29 +159,123 @@
     }
     html[data-theme="dark"] .mode-switch-btn.active { color: #93c5fd; }
 
-    /* Voice Settings Bar */
-    .settings-bar {
-      background: var(--surface-alt); border-bottom: 1px solid var(--border);
-      padding: 7px 13px; flex-shrink: 0;
+    /* Voice Settings Dialog */
+    .settings-modal-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end;
     }
-    .settings-bar.collapsed { display: none; }
-    .settings-grid {
-      display: grid;
-      grid-template-columns: minmax(130px, 0.9fr) minmax(190px, 1.6fr) 84px 92px auto;
-      gap: 7px; align-items: end;
+    .settings-modal-grid .span-2 { grid-column: span 2; }
+    @media (max-width: 560px) {
+      .settings-modal-grid { grid-template-columns: 1fr; }
+      .settings-modal-grid .span-2 { grid-column: span 1; }
     }
-    @media (max-width: 860px) { .settings-grid { grid-template-columns: repeat(3, 1fr); } }
     @media (max-width: 760px) {
       html, body { overflow: auto; }
       .app { height: auto; min-height: 100vh; }
       .workspace { flex-direction: column; overflow: visible !important; }
       .sidebar { width: 100% !important; max-height: none !important; border-right: none !important; border-bottom: 1px solid var(--border); }
-      .settings-grid { grid-template-columns: 1fr; }
     }
-    .settings-subrow {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; margin-top: 5px; flex-wrap: wrap;
-      font-size: 11px; color: var(--text-muted);
+
+    /* Floating Focus Reader Window */
+    dialog.floating-reader {
+      position: fixed;
+      inset: auto;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      margin: 0;
+      width: min(680px, calc(100vw - 24px));
+      min-width: 320px;
+      min-height: 300px;
+      max-width: calc(100vw - 16px);
+      max-height: calc(100vh - 16px);
+      display: flex;
+      flex-direction: column;
+      resize: both;
+      overflow: hidden;
+      z-index: 45;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.34);
+    }
+    dialog.floating-reader:not([open]):not(:popover-open) { display: none; }
+    dialog.floating-reader::backdrop { background: transparent; backdrop-filter: none; }
+    dialog.floating-reader.dragged { transform: none; }
+    dialog.floating-reader .modal-head { cursor: move; user-select: none; }
+    .focus-head-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .focus-pos-pill {
+      font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+      padding: 1px 7px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary);
+    }
+    html[data-theme="dark"] .focus-pos-pill { color: #93c5fd; }
+    .focus-style-bar {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+      padding: 6px 12px; background: var(--surface-alt);
+      border-bottom: 1px solid var(--border-soft); flex-shrink: 0;
+      font-size: 11px;
+    }
+    .focus-style-bar[hidden] { display: none; }
+    .focus-style-group { display: inline-flex; align-items: center; gap: 4px; }
+    .focus-style-group label { font-size: 10px; font-weight: 700; color: var(--text-soft); text-transform: uppercase; }
+    .focus-style-bar select { width: auto; padding: 2px 6px; font-size: 11px; }
+
+    .teleprompter-stage {
+      flex: 1; min-height: 190px; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 16px 22px; background: var(--surface);
+      position: relative;
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
+    }
+    .tp-track {
+      display: flex; flex-direction: column; gap: 11px;
+      font-family: var(--focus-font, var(--font));
+      font-size: var(--focus-size, 22px);
+      text-align: var(--focus-align, center);
+      line-height: 1.42;
+      will-change: transform, opacity;
+    }
+    .tp-track.anim-up { animation: tpSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+    .tp-track.anim-down { animation: tpSlideDown 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes tpSlideUp {
+      from { opacity: 0.55; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes tpSlideDown {
+      from { opacity: 0.55; transform: translateY(-16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tp-track.anim-up, .tp-track.anim-down { animation: none; }
+    }
+    .tp-line {
+      border-radius: 8px; padding: 4px 10px;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      cursor: pointer; word-break: break-word;
+    }
+    .tp-line:hover { background: var(--surface-hover); }
+    .tp-line.tp-prev-2, .tp-line.tp-next-2 { opacity: 0.22; font-size: 0.72em; color: var(--text-soft); }
+    .tp-line.tp-prev-1 { opacity: 0.48; font-size: 0.84em; color: var(--text-muted); transform: translateY(-2px); }
+    .tp-line.tp-next-1 { opacity: 0.56; font-size: 0.84em; color: var(--text-muted); transform: translateY(2px); }
+    .tp-line.tp-current {
+      opacity: 1; font-size: 1em; font-weight: 700;
+      color: var(--cell-active-text);
+      background: var(--cell-active-bg);
+      border: 1.5px solid var(--cell-active-ring);
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      cursor: default;
+    }
+    .tp-meta-pill {
+      display: inline-block; font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.03em;
+      padding: 1px 6px; border-radius: 4px; margin-bottom: 4px;
+      background: rgba(15, 23, 42, 0.09); color: inherit;
+    }
+    html[data-theme="dark"] .tp-meta-pill { background: rgba(255, 255, 255, 0.14); }
+    .tp-empty {
+      text-align: center; color: var(--text-soft); font-size: 14px; padding: 24px 10px;
+    }
+    dialog.floating-reader .modal-foot {
+      justify-content: center; flex-wrap: wrap; gap: 5px;
     }
 
     /* Form Controls & Buttons */
@@ -579,73 +673,11 @@
         <button type="button" class="mode-switch-btn" id="switchDocBtn" data-mode="document">Document</button>
       </div>
       <button type="button" id="toggleSidebarBtn" class="sm" aria-expanded="true" title="Show or hide left panel">◧ Panel</button>
-      <button type="button" id="toggleSettingsBtn" class="sm" aria-expanded="true" title="Show or hide voice settings">⚙ Settings</button>
+      <button type="button" id="toggleSettingsBtn" class="sm" title="Open voice &amp; language settings">⚙ Settings</button>
       <button type="button" id="helpBtn" class="sm icon-btn" title="Help &amp; keyboard shortcuts" aria-label="Help">?</button>
       <button type="button" id="themeToggleBtn" class="sm icon-btn" title="Toggle light or dark theme" aria-label="Toggle theme">🌙</button>
     </div>
   </header>
-
-  <!-- VOICE SETTINGS BAR -->
-  <section class="settings-bar" id="settingsBar" aria-label="Voice settings">
-    <div class="settings-grid">
-      <div>
-        <label class="field-label" for="langSelect">Language Filter</label>
-        <select id="langSelect">
-          <option value="">All / Auto-detect</option>
-          <option value="en-IN" selected>en-IN (English India)</option>
-          <option value="en-US">en-US (English US)</option>
-          <option value="en-GB">en-GB (English UK)</option>
-          <option value="mr-IN">mr-IN (Marathi)</option>
-          <option value="hi-IN">hi-IN (Hindi)</option>
-          <option value="gu-IN">gu-IN (Gujarati)</option>
-          <option value="ta-IN">ta-IN (Tamil)</option>
-          <option value="te-IN">te-IN (Telugu)</option>
-          <option value="bn-IN">bn-IN (Bengali)</option>
-          <option value="fr-FR">fr-FR (French)</option>
-          <option value="es-ES">es-ES (Spanish)</option>
-          <option value="de-DE">de-DE (German)</option>
-        </select>
-      </div>
-      <div>
-        <label class="field-label" for="voiceSelect">Browser Voice <span id="voiceCountHint" style="font-weight:400;text-transform:none;"></span></label>
-        <div class="input-group">
-          <select id="voiceSelect"></select>
-          <button type="button" id="refreshVoicesBtn" class="sm icon-btn" title="Refresh available browser voices" aria-label="Refresh voices">↻</button>
-        </div>
-      </div>
-      <div>
-        <label class="field-label" for="speedSelect">Speed</label>
-        <select id="speedSelect">
-          <option value="0.75">0.75×</option>
-          <option value="0.9">0.90×</option>
-          <option value="1" selected>1.00×</option>
-          <option value="1.15">1.15×</option>
-          <option value="1.25">1.25×</option>
-          <option value="1.5">1.50×</option>
-          <option value="1.75">1.75×</option>
-          <option value="2">2.00×</option>
-        </select>
-      </div>
-      <div>
-        <label class="field-label" for="pitchSelect">Pitch</label>
-        <select id="pitchSelect">
-          <option value="-10">Lower</option>
-          <option value="0" selected>Normal</option>
-          <option value="10">Higher</option>
-        </select>
-      </div>
-      <div>
-        <button type="button" id="testVoiceBtn" class="primary sm" style="height:26px;">Test Voice</button>
-      </div>
-    </div>
-
-    <div class="settings-subrow">
-      <label class="check-row" style="margin:0;font-size:11px;">
-        <input type="checkbox" id="autoMrChk" checked />
-        <span>Auto-switch to Marathi voice for Devanagari text (when available)</span>
-      </label>
-    </div>
-  </section>
 
   <!-- MAIN WORKSPACE -->
   <div class="workspace">
@@ -838,6 +870,7 @@ Avg=Average</textarea>
         </div>
 
         <div class="toolbar-group">
+          <button type="button" id="focusReaderBtn" class="sm" title="Open floating scrolling reader window">🪟 Focus Reader</button>
           <button type="button" id="downloadScriptBtn" class="sm" disabled title="Download spoken script (.txt)">⬇ Script</button>
           <label class="check-row" style="margin:0 0 0 3px;font-size:10.5px;">
             <input type="checkbox" id="autoScrollChk" checked /><span>Auto-scroll</span>
@@ -942,6 +975,125 @@ Avg=Average</textarea>
   </div>
 </dialog>
 
+<!-- Voice & Language Settings Dialog -->
+<dialog class="app-dialog" id="settingsDialog" closedby="any" aria-labelledby="settingsDialogTitle">
+  <div class="modal-head">
+    <h1 id="settingsDialogTitle">Voice &amp; Language Settings</h1>
+    <form method="dialog"><button type="submit" class="sm icon-btn" aria-label="Close">✕</button></form>
+  </div>
+  <div class="modal-body">
+    <div class="settings-modal-grid">
+      <div>
+        <label class="field-label" for="langSelect">Language Filter</label>
+        <select id="langSelect">
+          <option value="">All / Auto-detect</option>
+          <option value="en-IN" selected>en-IN (English India)</option>
+          <option value="en-US">en-US (English US)</option>
+          <option value="en-GB">en-GB (English UK)</option>
+          <option value="mr-IN">mr-IN (Marathi)</option>
+          <option value="hi-IN">hi-IN (Hindi)</option>
+          <option value="gu-IN">gu-IN (Gujarati)</option>
+          <option value="ta-IN">ta-IN (Tamil)</option>
+          <option value="te-IN">te-IN (Telugu)</option>
+          <option value="bn-IN">bn-IN (Bengali)</option>
+          <option value="fr-FR">fr-FR (French)</option>
+          <option value="es-ES">es-ES (Spanish)</option>
+          <option value="de-DE">de-DE (German)</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="voiceSelect">Browser Voice <span id="voiceCountHint" style="font-weight:400;text-transform:none;"></span></label>
+        <div class="input-group">
+          <select id="voiceSelect"></select>
+          <button type="button" id="refreshVoicesBtn" class="sm icon-btn" title="Refresh available browser voices" aria-label="Refresh voices">↻</button>
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="speedSelect">Speed</label>
+        <select id="speedSelect">
+          <option value="0.75">0.75×</option>
+          <option value="0.9">0.90×</option>
+          <option value="1" selected>1.00×</option>
+          <option value="1.15">1.15×</option>
+          <option value="1.25">1.25×</option>
+          <option value="1.5">1.50×</option>
+          <option value="1.75">1.75×</option>
+          <option value="2">2.00×</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="pitchSelect">Pitch</label>
+        <select id="pitchSelect">
+          <option value="-10">Lower</option>
+          <option value="0" selected>Normal</option>
+          <option value="10">Higher</option>
+        </select>
+      </div>
+      <div class="span-2">
+        <label class="check-row" style="margin:2px 0 0 0;font-size:12px;">
+          <input type="checkbox" id="autoMrChk" checked />
+          <span>Auto-switch to Marathi voice for Devanagari text (when available)</span>
+        </label>
+      </div>
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button type="button" id="testVoiceBtn" class="sm" style="margin-right:auto;">🔊 Test Voice</button>
+    <form method="dialog"><button type="submit" class="primary sm" autofocus>Done</button></form>
+  </div>
+</dialog>
+
+<!-- Floating Focus Reader Window (non-blocking top-layer teleprompter) -->
+<dialog class="app-dialog floating-reader" id="focusReaderDialog" popover="manual" aria-labelledby="focusReaderTitle">
+  <div class="modal-head" id="focusDragHandle" title="Drag to move floating window">
+    <div class="focus-head-left">
+      <h1 id="focusReaderTitle">Focus Reader</h1>
+      <span class="focus-pos-pill" id="focusPosBadge">READY</span>
+    </div>
+    <div style="display:flex;gap:4px;align-items:center;">
+      <button type="button" id="focusStyleToggleBtn" class="xs active-toggle" title="Show or hide typography controls">Aa</button>
+      <button type="button" id="closeFocusBtn" class="sm icon-btn" aria-label="Close Focus Reader">✕</button>
+    </div>
+  </div>
+
+  <div class="focus-style-bar" id="focusStyleBar">
+    <div class="focus-style-group">
+      <label for="focusFontSelect">Font</label>
+      <select id="focusFontSelect" aria-label="Floating reader font">
+        <option value="sans">System Sans</option>
+        <option value="serif">Serif (Georgia)</option>
+        <option value="clean">Verdana</option>
+        <option value="rounded">Trebuchet</option>
+        <option value="mono">Monospace</option>
+      </select>
+    </div>
+    <div class="focus-style-group">
+      <label>Size</label>
+      <button type="button" id="focusFontDownBtn" class="xs icon-btn" aria-label="Decrease reader font size">A−</button>
+      <span id="focusFontSizeVal" style="font-family:var(--mono);font-size:10.5px;min-width:30px;text-align:center;">22px</span>
+      <button type="button" id="focusFontUpBtn" class="xs icon-btn" aria-label="Increase reader font size">A+</button>
+    </div>
+    <button type="button" id="focusAlignBtn" class="xs" title="Toggle center vs left alignment">Center</button>
+    <button type="button" id="focusLinesBtn" class="xs" title="Show 1 or 2 surrounding lines">5 Lines</button>
+  </div>
+
+  <div class="teleprompter-stage" id="focusStage">
+    <div class="tp-track" id="focusTrack">
+      <div class="tp-empty">Load a table or document, then press Play to follow scrolling text here.</div>
+    </div>
+  </div>
+
+  <div class="modal-foot">
+    <button type="button" id="focusPlayBtn" class="primary sm" disabled title="Read aloud">▶ Play</button>
+    <button type="button" id="focusPauseBtn" class="sm" disabled title="Pause or resume">⏸ Pause</button>
+    <button type="button" id="focusPrevRowBtn" class="sm icon-btn" disabled title="Previous row / paragraph" aria-label="Previous row or paragraph">⏮</button>
+    <button type="button" id="focusPrevCellBtn" class="sm icon-btn" disabled title="Previous cell / sentence" aria-label="Previous cell or sentence">◀</button>
+    <button type="button" id="focusNextCellBtn" class="sm icon-btn" disabled title="Next cell / sentence" aria-label="Next cell or sentence">▶</button>
+    <button type="button" id="focusNextRowBtn" class="sm icon-btn" disabled title="Next row / paragraph" aria-label="Next row or paragraph">⏭</button>
+    <button type="button" id="focusStopBtn" class="sm" disabled title="Stop playback">⏹ Stop</button>
+  </div>
+</dialog>
+
 <!-- Help Dialog -->
 <dialog class="app-dialog" id="helpDialog" closedby="any" aria-labelledby="helpDialogTitle">
   <div class="modal-head">
@@ -999,6 +1151,14 @@ Avg=Average</textarea>
 
   // === 1. CONSTANTS ===
   const STORAGE_THEME_KEY = "readmytext_theme";
+  const STORAGE_FOCUS_KEY = "readmytext_focus_prefs";
+  const FOCUS_FONTS = {
+    sans: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif',
+    serif: 'Georgia, "Times New Roman", Times, serif',
+    clean: 'Verdana, Geneva, Tahoma, sans-serif',
+    rounded: '"Trebuchet MS", "Segoe UI", Roboto, sans-serif',
+    mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+  };
   const MONTHS = [
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December"
@@ -1048,6 +1208,9 @@ Avg=Average</textarea>
 
     // Playback state
     playbackMode: "idle",      // "idle" | "browser"
+    activeQueue: [],
+    activeQueueIdx: -1,
+    lastFocusIdx: -1,
     currentRowIndex: -1,
     currentColIndex: -2,
     currentBlockIndex: -1,
@@ -1055,6 +1218,15 @@ Avg=Average</textarea>
     isPaused: false,
     abortCtrl: null,
     seqToken: 0,
+
+    // Floating Focus Reader preferences
+    focusPrefs: {
+      font: "sans",
+      size: 22,
+      align: "center",
+      contextLines: 2,         // 1 (3 lines total) or 2 (5 lines total)
+      showStyles: true,
+    },
   };
 
   const $ = id => document.getElementById(id);
@@ -1156,6 +1328,8 @@ Avg=Average</textarea>
   }
 
   // === 4. BROWSER VOICES & SPEECH SYNTHESIS ===
+  const normLang = l => String(l || "").replace(/_/g, "-").toLowerCase();
+
   function loadBrowserVoices() {
     if (!("speechSynthesis" in window)) { state.browserVoices = []; return; }
     state.browserVoices = (window.speechSynthesis.getVoices() || [])
@@ -1170,27 +1344,38 @@ Avg=Average</textarea>
     sel.innerHTML = "";
 
     let list = state.browserVoices.slice();
+    let hasExactLang = true;
     if (langFilter) {
-      const prefix = langFilter.split("-")[0].toLowerCase();
-      const exact = list.filter(v => v.lang.toLowerCase() === langFilter.toLowerCase());
-      const rel = list.filter(v => v.lang.toLowerCase().startsWith(prefix + "-") || v.lang.toLowerCase() === prefix);
+      const target = normLang(langFilter);
+      const prefix = target.split("-")[0];
+      const exact = list.filter(v => normLang(v.lang) === target || normLang(v.lang).startsWith(target + "-"));
+      const rel = list.filter(v => normLang(v.lang).startsWith(prefix + "-") || normLang(v.lang) === prefix);
+      hasExactLang = exact.length > 0;
       list = exact.length ? exact : (rel.length ? rel : list);
     }
     list.sort((a, b) => {
       const sc = v => (
-        /microsoft\s+neerja\s+online\s*\(natural\)/i.test(v.name) ? 5
-        : (/neerja/i.test(v.name) && /online|natural|neural/i.test(v.name)) ? 4
-        : /online|natural|neural/i.test(v.name) ? 3
-        : /google/i.test(v.name) ? 2
-        : /^en-IN/i.test(v.lang) ? 1 : 0
+        /microsoft\s+neerja\s+online\s*\(natural\)/i.test(v.name) ? 6
+        : (/neerja/i.test(v.name) && /online|natural|neural/i.test(v.name)) ? 5
+        : (/^en-in$/i.test(normLang(v.lang)) && /online|natural|neural|google|siri|enhanced/i.test(v.name)) ? 4
+        : /^en-in$/i.test(normLang(v.lang)) ? 3
+        : /online|natural|neural/i.test(v.name) ? 2
+        : /google/i.test(v.name) ? 1 : 0
       );
       return sc(b) - sc(a) || a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name);
     });
 
-    if (!list.length) {
+    if (langFilter && !hasExactLang) {
+      const defOpt = document.createElement("option");
+      defOpt.value = `__lang_default__:${langFilter}`;
+      defOpt.textContent = `Browser Default (${langFilter})`;
+      sel.appendChild(defOpt);
+    }
+
+    if (!list.length && !langFilter) {
       const o = document.createElement("option");
       o.value = "";
-      o.textContent = "System Default Voice";
+      o.textContent = "System Default (en-IN)";
       sel.appendChild(o);
     } else {
       list.forEach(v => {
@@ -1203,13 +1388,15 @@ Avg=Average</textarea>
     const opts = Array.from(sel.options);
     if (state.voiceUserPicked && prev && opts.some(o => o.value === prev)) {
       sel.value = prev;
-    } else {
+    } else if (!langFilter || langFilter === "en-IN") {
       const preferred =
         opts.find(o => /microsoft\s+neerja\s+online\s*\(natural\)/i.test(o.value)) ||
         opts.find(o => /neerja/i.test(o.value) && /online|natural|neural/i.test(o.value)) ||
         opts.find(o => /neerja/i.test(o.value));
-      if (preferred && (!langFilter || langFilter === "en-IN")) sel.value = preferred.value;
+      if (preferred) sel.value = preferred.value;
       else if (prev && opts.some(o => o.value === prev)) sel.value = prev;
+    } else if (prev && opts.some(o => o.value === prev)) {
+      sel.value = prev;
     }
     $("voiceCountHint").textContent = `(${state.browserVoices.length} found)`;
   }
@@ -1241,12 +1428,13 @@ Avg=Average</textarea>
 
   function pickBrowserVoice(text) {
     if ($("autoMrChk").checked && hasDevanagari(text)) {
-      const mr = state.browserVoices.find(v => v.lang.toLowerCase().startsWith("mr-"));
+      const mr = state.browserVoices.find(v => normLang(v.lang).startsWith("mr-"));
       if (mr) return mr;
-      const hi = state.browserVoices.find(v => v.lang.toLowerCase().startsWith("hi-"));
+      const hi = state.browserVoices.find(v => normLang(v.lang).startsWith("hi-"));
       if (hi) return hi;
     }
     const name = $("voiceSelect").value;
+    if (!name || name.startsWith("__lang_default__:")) return null;
     return state.browserVoices.find(v => v.name === name) || null;
   }
 
@@ -1255,7 +1443,7 @@ Avg=Average</textarea>
       if (token !== state.seqToken || !("speechSynthesis" in window)) return resolve();
       const u = new SpeechSynthesisUtterance(chunk);
       if (voiceObj) { u.voice = voiceObj; u.lang = voiceObj.lang; }
-      else if ($("langSelect").value) u.lang = $("langSelect").value;
+      else u.lang = $("langSelect").value || "en-IN";
       u.rate = parseFloat($("speedSelect").value || "1");
       const pv = parseInt($("pitchSelect").value || "0", 10);
       u.pitch = pv < 0 ? 0.85 : (pv > 0 ? 1.15 : 1.0);
@@ -2219,20 +2407,22 @@ Avg=Average</textarea>
     return buildTableClipQueue(startPrimary, startSecondary);
   }
 
-  async function playBrowserClips(clips) {
+  async function playBrowserClips(clips, startIdx = 0) {
     if (!("speechSynthesis" in window)) return toast("This browser does not support the Web Speech API.", "err");
     stopPlayback();
     if (!clips.length) return;
     state.playbackMode = "browser";
+    state.activeQueue = clips;
     state.isPaused = false;
     state.abortCtrl = new AbortController();
     const signal = state.abortCtrl.signal;
     const myToken = ++state.seqToken;
     updateToolbarButtons();
 
-    for (let i = 0; i < clips.length; i++) {
+    for (let i = Math.max(0, startIdx); i < clips.length; i++) {
       if (myToken !== state.seqToken || signal.aborted) break;
       const cl = clips[i];
+      state.activeQueueIdx = i;
       if (cl.kind === "table") {
         setTableSpotlight(cl.rowIdx, cl.colIdx);
         setRowDot(cl.rowIdx, "playing");
@@ -2240,6 +2430,7 @@ Avg=Average</textarea>
         setDocSpotlight(cl.blockIdx, cl.sentIdx);
       }
       setTicker(cl.label, cl.pill, cl.text, `${i + 1} / ${clips.length}`);
+      renderFocusReader("up");
 
       for (const chunk of splitSpeechChunks(cl.text)) {
         if (myToken !== state.seqToken || signal.aborted) break;
@@ -2260,9 +2451,23 @@ Avg=Average</textarea>
 
   function startPlayback(startPrimary = null, startSecondary = -1) {
     if (!hasLoadedData()) return;
-    const clips = buildClipQueue(startPrimary, startSecondary);
-    if (!clips.length) return toast("No readable items in current filter or range.", "info");
-    playBrowserClips(clips);
+    const fullQueue = buildClipQueue(null, -1);
+    if (!fullQueue.length) return toast("No readable items in current filter or range.", "info");
+    let startIdx = 0;
+    if (startPrimary !== null) {
+      if (state.activeView === "document") {
+        const idx = fullQueue.findIndex(c => c.blockIdx === startPrimary && (startSecondary <= 0 || c.sentIdx === startSecondary || c.sentIdx === -1));
+        startIdx = idx >= 0 ? idx : Math.max(0, fullQueue.findIndex(c => c.blockIdx >= startPrimary));
+      } else {
+        const idx = fullQueue.findIndex(c => c.rowIdx === startPrimary && (startSecondary < 0 || c.colIdx >= startSecondary));
+        if (idx >= 0) startIdx = idx;
+        else {
+          const fallback = buildClipQueue(startPrimary, startSecondary);
+          return playBrowserClips(fallback, 0);
+        }
+      }
+    }
+    playBrowserClips(fullQueue, startIdx);
   }
 
   function togglePauseResume() {
@@ -2271,10 +2476,12 @@ Avg=Average</textarea>
       window.speechSynthesis.resume();
       state.isPaused = false;
       $("pauseBtn").textContent = "⏸ Pause";
+      $("focusPauseBtn").textContent = "⏸ Pause";
     } else {
       window.speechSynthesis.pause();
       state.isPaused = true;
       $("pauseBtn").textContent = "▶ Resume";
+      $("focusPauseBtn").textContent = "▶ Resume";
     }
   }
 
@@ -2292,12 +2499,16 @@ Avg=Average</textarea>
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     if (state.currentRowIndex >= 0) setRowDot(state.currentRowIndex, "idle");
     state.playbackMode = "idle";
+    state.activeQueue = [];
+    state.activeQueueIdx = -1;
     state.isPaused = false;
     $("pauseBtn").textContent = "⏸ Pause";
+    $("focusPauseBtn").textContent = "⏸ Pause";
     setTableSpotlight(-1, -2);
     setDocSpotlight(-1, -1);
     updateReadyTicker();
     updateToolbarButtons();
+    renderFocusReader("");
   }
 
   function stepUnit(delta) {
@@ -2468,6 +2679,7 @@ Avg=Average</textarea>
     updateEstimates();
     updateToolbarButtons();
     updateReadyTicker();
+    renderFocusReader("");
   }
 
   function renderColumnControls() {
@@ -2828,6 +3040,14 @@ Avg=Average</textarea>
     $("stopBtn").disabled = !playing;
     $("downloadScriptBtn").disabled = !loaded;
 
+    $("focusPlayBtn").disabled = !loaded;
+    $("focusPauseBtn").disabled = !playing;
+    $("focusPrevRowBtn").disabled = !loaded;
+    $("focusPrevCellBtn").disabled = !loaded;
+    $("focusNextCellBtn").disabled = !loaded;
+    $("focusNextRowBtn").disabled = !loaded;
+    $("focusStopBtn").disabled = !playing;
+
     $("filterInput").disabled = !hasTable;
     $("clearSortBtn").disabled = !hasTable || state.sortState.dir === "none";
     $("addRowBtn").disabled = !hasTable;
@@ -2836,6 +3056,142 @@ Avg=Average</textarea>
     $("resetWidthsBtn").disabled = !hasTable;
 
     $("docFilterInput").disabled = !hasDoc;
+  }
+
+  // === 11b. FLOATING FOCUS READER ===
+  function loadFocusPrefs() {
+    try {
+      const raw = localStorage.getItem(STORAGE_FOCUS_KEY);
+      if (raw) Object.assign(state.focusPrefs, JSON.parse(raw));
+    } catch (_) {}
+  }
+  function saveFocusPrefs() {
+    try { localStorage.setItem(STORAGE_FOCUS_KEY, JSON.stringify(state.focusPrefs)); } catch (_) {}
+  }
+  function applyFocusPrefs() {
+    const p = state.focusPrefs;
+    const dlg = $("focusReaderDialog");
+    dlg.style.setProperty("--focus-font", FOCUS_FONTS[p.font] || FOCUS_FONTS.sans);
+    dlg.style.setProperty("--focus-size", `${p.size}px`);
+    dlg.style.setProperty("--focus-align", p.align === "left" ? "left" : "center");
+    $("focusFontSelect").value = p.font in FOCUS_FONTS ? p.font : "sans";
+    $("focusFontSizeVal").textContent = `${p.size}px`;
+    $("focusAlignBtn").textContent = p.align === "left" ? "Align: Left" : "Align: Center";
+    $("focusLinesBtn").textContent = p.contextLines === 1 ? "3 Lines" : "5 Lines";
+    $("focusStyleBar").hidden = !p.showStyles;
+    $("focusStyleToggleBtn").classList.toggle("active-toggle", p.showStyles);
+  }
+  function isFocusReaderOpen() {
+    const dlg = $("focusReaderDialog");
+    if (!dlg) return false;
+    try { return dlg.matches(":popover-open") || dlg.hasAttribute("open"); }
+    catch (_) { return dlg.hasAttribute("open"); }
+  }
+  function openFocusReader() {
+    const dlg = $("focusReaderDialog");
+    if (isFocusReaderOpen()) return;
+    if (typeof dlg.showPopover === "function") dlg.showPopover();
+    else dlg.show();
+    $("focusReaderBtn").classList.add("active-toggle");
+    renderFocusReader("");
+  }
+  function closeFocusReader() {
+    const dlg = $("focusReaderDialog");
+    if (!isFocusReaderOpen()) return;
+    try {
+      if (typeof dlg.hidePopover === "function" && dlg.matches(":popover-open")) dlg.hidePopover();
+      else if (dlg.open) dlg.close();
+    } catch (_) {
+      if (dlg.open) dlg.close();
+    }
+    $("focusReaderBtn").classList.remove("active-toggle");
+  }
+  function renderFocusReader(animDir = "") {
+    if (!isFocusReaderOpen()) return;
+    const track = $("focusTrack");
+    const badge = $("focusPosBadge");
+    const queue = state.playbackMode !== "idle" && state.activeQueue.length
+      ? state.activeQueue
+      : (hasLoadedData() ? buildClipQueue(null, -1) : []);
+
+    if (!queue.length) {
+      badge.textContent = "READY";
+      track.className = "tp-track";
+      track.innerHTML = `<div class="tp-empty">Load a table or document, then press Play to follow scrolling text here.</div>`;
+      return;
+    }
+
+    const idx = state.playbackMode !== "idle" && state.activeQueueIdx >= 0
+      ? Math.min(state.activeQueueIdx, queue.length - 1)
+      : 0;
+    const dir = animDir || (state.lastFocusIdx >= 0 && idx < state.lastFocusIdx ? "down" : (idx > state.lastFocusIdx ? "up" : ""));
+    state.lastFocusIdx = idx;
+
+    badge.textContent = state.playbackMode !== "idle" ? `${idx + 1} / ${queue.length}` : `PREVIEW · ${queue.length}`;
+    const ctx = state.focusPrefs.contextLines === 1 ? 1 : 2;
+    const frag = document.createDocumentFragment();
+
+    for (let offset = -ctx; offset <= ctx; offset++) {
+      const i = idx + offset;
+      if (i < 0 || i >= queue.length) continue;
+      const cl = queue[i];
+      const div = document.createElement("div");
+      const cls = offset === 0 ? "tp-current" : (offset < 0 ? `tp-prev-${Math.abs(offset)}` : `tp-next-${offset}`);
+      div.className = `tp-line ${cls}`;
+
+      if (offset === 0) {
+        const pill = document.createElement("div");
+        pill.className = "tp-meta-pill";
+        pill.textContent = `${cl.label}${cl.pill && cl.pill !== cl.label ? ` · ${cl.pill}` : ""}`;
+        div.appendChild(pill);
+      }
+      const txt = document.createElement("div");
+      txt.textContent = cl.text;
+      div.appendChild(txt);
+
+      if (offset !== 0) {
+        div.title = "Click to jump playback to this line";
+        div.addEventListener("click", () => playBrowserClips(queue, i));
+      }
+      frag.appendChild(div);
+    }
+
+    track.classList.remove("anim-up", "anim-down");
+    track.innerHTML = "";
+    track.appendChild(frag);
+    if (dir === "up" || dir === "down") {
+      void track.offsetWidth;
+      track.classList.add(dir === "up" ? "anim-up" : "anim-down");
+    }
+  }
+  function initFocusReaderDrag() {
+    const dlg = $("focusReaderDialog"), handle = $("focusDragHandle");
+    let drag = null;
+    handle.addEventListener("pointerdown", e => {
+      if (e.target.closest("button")) return;
+      e.preventDefault();
+      const rect = dlg.getBoundingClientRect();
+      dlg.classList.add("dragged");
+      dlg.style.left = `${rect.left}px`;
+      dlg.style.top = `${rect.top}px`;
+      drag = { sx: e.clientX, sy: e.clientY, ox: rect.left, oy: rect.top };
+      const onMove = ev => {
+        if (!drag) return;
+        const maxX = Math.max(8, window.innerWidth - dlg.offsetWidth - 8);
+        const maxY = Math.max(8, window.innerHeight - dlg.offsetHeight - 8);
+        const nx = Math.max(8, Math.min(maxX, drag.ox + (ev.clientX - drag.sx)));
+        const ny = Math.max(8, Math.min(maxY, drag.oy + (ev.clientY - drag.sy)));
+        dlg.style.left = `${nx}px`;
+        dlg.style.top = `${ny}px`;
+      };
+      const onUp = () => {
+        drag = null;
+        document.removeEventListener("pointermove", onMove);
+        document.removeEventListener("pointerup", onUp);
+      };
+      document.addEventListener("pointermove", onMove);
+      document.addEventListener("pointerup", onUp);
+    });
   }
 
   // === 12. EVENT BINDING & INITIALIZATION ===
@@ -2867,12 +3223,46 @@ Avg=Average</textarea>
       $("toggleSidebarBtn").setAttribute("aria-expanded", String(!hidden));
     });
 
-    $("toggleSettingsBtn").addEventListener("click", () => {
-      const collapsed = $("settingsBar").classList.toggle("collapsed");
-      $("toggleSettingsBtn").setAttribute("aria-expanded", String(!collapsed));
-    });
+    $("toggleSettingsBtn").addEventListener("click", () => $("settingsDialog").showModal());
 
     $("helpBtn").addEventListener("click", () => $("helpDialog").showModal());
+
+    $("focusReaderBtn").addEventListener("click", () => {
+      if (isFocusReaderOpen()) closeFocusReader();
+      else openFocusReader();
+    });
+    $("closeFocusBtn").addEventListener("click", closeFocusReader);
+    $("focusStyleToggleBtn").addEventListener("click", () => {
+      state.focusPrefs.showStyles = !state.focusPrefs.showStyles;
+      applyFocusPrefs();
+      saveFocusPrefs();
+    });
+    $("focusFontSelect").addEventListener("change", () => {
+      state.focusPrefs.font = $("focusFontSelect").value;
+      applyFocusPrefs();
+      saveFocusPrefs();
+    });
+    $("focusFontDownBtn").addEventListener("click", () => {
+      state.focusPrefs.size = Math.max(14, state.focusPrefs.size - 2);
+      applyFocusPrefs();
+      saveFocusPrefs();
+    });
+    $("focusFontUpBtn").addEventListener("click", () => {
+      state.focusPrefs.size = Math.min(44, state.focusPrefs.size + 2);
+      applyFocusPrefs();
+      saveFocusPrefs();
+    });
+    $("focusAlignBtn").addEventListener("click", () => {
+      state.focusPrefs.align = state.focusPrefs.align === "center" ? "left" : "center";
+      applyFocusPrefs();
+      saveFocusPrefs();
+    });
+    $("focusLinesBtn").addEventListener("click", () => {
+      state.focusPrefs.contextLines = state.focusPrefs.contextLines === 2 ? 1 : 2;
+      applyFocusPrefs();
+      saveFocusPrefs();
+      renderFocusReader("");
+    });
 
     $("switchTableBtn").addEventListener("click", () => switchActiveView("table"));
     $("switchDocBtn").addEventListener("click", () => switchActiveView("document"));
@@ -3020,6 +3410,14 @@ Avg=Average</textarea>
     $("nextCellBtn").addEventListener("click", () => stepUnit(1));
     $("downloadScriptBtn").addEventListener("click", exportSpokenScript);
 
+    $("focusPlayBtn").addEventListener("click", () => startPlayback(null, -1));
+    $("focusPauseBtn").addEventListener("click", togglePauseResume);
+    $("focusStopBtn").addEventListener("click", stopPlayback);
+    $("focusPrevRowBtn").addEventListener("click", () => stepRowOrBlock(-1));
+    $("focusNextRowBtn").addEventListener("click", () => stepRowOrBlock(1));
+    $("focusPrevCellBtn").addEventListener("click", () => stepUnit(-1));
+    $("focusNextCellBtn").addEventListener("click", () => stepUnit(1));
+
     $("saveModalBtn").addEventListener("click", () => {
       if (state.editingRowModal < 0) return;
       state.rowOverrides.set(state.rowIds[state.editingRowModal], $("modalScriptText").value.trim());
@@ -3039,7 +3437,7 @@ Avg=Average</textarea>
     $("scriptModal").addEventListener("close", () => { state.editingRowModal = -1; });
 
     document.addEventListener("keydown", e => {
-      if (document.querySelector("dialog[open]")) return;
+      if (document.querySelector("dialog:modal")) return;
       const tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || state.editingCell || state.editingBlockIdx >= 0) return;
       if (!hasLoadedData()) return;
@@ -3066,8 +3464,12 @@ Avg=Average</textarea>
   }
 
   initTheme();
+  loadFocusPrefs();
+  applyFocusPrefs();
   applyDisplayVars();
   installDialogLightDismissFallback();
+  initFocusReaderDrag();
+  $("langSelect").value = "en-IN";
   loadBrowserVoices();
   if ("speechSynthesis" in window) {
     window.speechSynthesis.onvoiceschanged = populateVoiceDropdown;
