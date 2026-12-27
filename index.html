@@ -592,7 +592,7 @@
         <label class="field-label" for="langSelect">Language Filter</label>
         <select id="langSelect">
           <option value="">All / Auto-detect</option>
-          <option value="en-IN">en-IN (English India)</option>
+          <option value="en-IN" selected>en-IN (English India)</option>
           <option value="en-US">en-US (English US)</option>
           <option value="en-GB">en-GB (English UK)</option>
           <option value="mr-IN">mr-IN (Marathi)</option>
@@ -1013,6 +1013,7 @@ Avg=Average</textarea>
     activeView: "table",       // "table" | "document"
     sourceLabel: "",
     browserVoices: [],
+    voiceUserPicked: false,
 
     // Table state
     workbook: null,
@@ -1176,7 +1177,13 @@ Avg=Average</textarea>
       list = exact.length ? exact : (rel.length ? rel : list);
     }
     list.sort((a, b) => {
-      const sc = v => (/online|natural|neural/i.test(v.name) ? 3 : /google/i.test(v.name) ? 2 : /^en-IN/i.test(v.lang) ? 1 : 0);
+      const sc = v => (
+        /microsoft\s+neerja\s+online\s*\(natural\)/i.test(v.name) ? 5
+        : (/neerja/i.test(v.name) && /online|natural|neural/i.test(v.name)) ? 4
+        : /online|natural|neural/i.test(v.name) ? 3
+        : /google/i.test(v.name) ? 2
+        : /^en-IN/i.test(v.lang) ? 1 : 0
+      );
       return sc(b) - sc(a) || a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name);
     });
 
@@ -1193,7 +1200,17 @@ Avg=Average</textarea>
         sel.appendChild(o);
       });
     }
-    if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+    const opts = Array.from(sel.options);
+    if (state.voiceUserPicked && prev && opts.some(o => o.value === prev)) {
+      sel.value = prev;
+    } else {
+      const preferred =
+        opts.find(o => /microsoft\s+neerja\s+online\s*\(natural\)/i.test(o.value)) ||
+        opts.find(o => /neerja/i.test(o.value) && /online|natural|neural/i.test(o.value)) ||
+        opts.find(o => /neerja/i.test(o.value));
+      if (preferred && (!langFilter || langFilter === "en-IN")) sel.value = preferred.value;
+      else if (prev && opts.some(o => o.value === prev)) sel.value = prev;
+    }
     $("voiceCountHint").textContent = `(${state.browserVoices.length} found)`;
   }
 
@@ -2860,7 +2877,8 @@ Avg=Average</textarea>
     $("switchTableBtn").addEventListener("click", () => switchActiveView("table"));
     $("switchDocBtn").addEventListener("click", () => switchActiveView("document"));
 
-    $("langSelect").addEventListener("change", populateVoiceDropdown);
+    $("langSelect").addEventListener("change", () => { state.voiceUserPicked = false; populateVoiceDropdown(); });
+    $("voiceSelect").addEventListener("change", () => { state.voiceUserPicked = true; });
     ["speedSelect", "pitchSelect", "autoMrChk"].forEach(id => {
       $(id).addEventListener("change", updateEstimates);
     });
